@@ -7,7 +7,7 @@ import lombok.Data;
 @Entity
 @Data
 public class ItemRevision {
-    @Id @GeneratedValue
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne

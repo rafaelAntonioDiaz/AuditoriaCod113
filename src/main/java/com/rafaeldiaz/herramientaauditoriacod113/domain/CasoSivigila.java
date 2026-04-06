@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Entity
 @Data
 public class CasoSivigila {
-    @Id @GeneratedValue
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     // Identificación del paciente (desde SIVIGILA)
@@ -41,6 +41,9 @@ public class CasoSivigila {
 
     @ManyToOne
     private IPS ips;
+
+    @ManyToOne
+    private SesionAuditoria sesion;
 
     private String nombreMadre;
     private String idMadre;

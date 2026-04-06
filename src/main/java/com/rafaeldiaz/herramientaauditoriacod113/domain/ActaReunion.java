@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Entity
 @Data
 public class ActaReunion {
-    @Id @GeneratedValue
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne

@@ -101,7 +101,9 @@ public class FRHCDNTCalculatorService {
     private Double calcularPorcentajeSeccion(List<ItemRevision> items, String inicio, String fin) {
         long totalEvaluados = items.stream()
                 .filter(i -> isBetween(i.getCodigoItem(), inicio, fin))
-                .filter(i -> i.getEstadoReportadoHC() == EstadoItem.SI || i.getEstadoReportadoHC() == EstadoItem.NO)
+                .filter(i -> i.getEstadoReportadoHC() == EstadoItem.SI || 
+                             i.getEstadoReportadoHC() == EstadoItem.NO ||
+                             i.getEstadoReportadoHC() == EstadoItem.NO_REGISTRADO)
                 .count();
 
         long totalSI = items.stream()

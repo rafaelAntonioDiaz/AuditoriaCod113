@@ -115,6 +115,25 @@ public class FRHCDNTCalculatorServiceTest {
         assertEquals(50.0, revision.getPorcentajeGlobal(), 0.01);
     }
 
+    @Test
+    void testCalculoPorcentajeSeccion_ConNoRegistrado() {
+        RevisionHC revision = new RevisionHC();
+        revision.setTipoManejo(TipoManejo.AMBULATORIO);
+        List<ItemRevision> items = new ArrayList<>();
+        
+        // Sección A: 1-31.
+        // 5 SI, 3 NO, 2 NO_REGISTRADO. Total evaluados debe ser 10.
+        // Porcentaje: (5/10) * 100 = 50%
+        for (int i = 1; i <= 5; i++) items.add(createItem(String.valueOf(i), EstadoItem.SI));
+        for (int i = 6; i <= 8; i++) items.add(createItem(String.valueOf(i), EstadoItem.NO));
+        for (int i = 9; i <= 10; i++) items.add(createItem(String.valueOf(i), EstadoItem.NO_REGISTRADO));
+        
+        revision.setItems(items);
+        calculatorService.calcularTotalesYSemaforo(revision);
+        
+        assertEquals(50.0, revision.getPorcentajeA(), 0.01, "El porcentaje de la sección A debe ser 50%");
+    }
+
     private ItemRevision createItem(String codigo, EstadoItem estado) {
         ItemRevision item = new ItemRevision();
         item.setCodigoItem(codigo);

@@ -5,6 +5,7 @@ import com.rafaeldiaz.herramientaauditoriacod113.repository.SesionAuditoriaRepos
 import com.rafaeldiaz.herramientaauditoriacod113.ui.MainLayout;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -15,13 +16,22 @@ import com.vaadin.flow.router.RouteAlias;
 @RouteAlias(value = "inicio", layout = MainLayout.class)
 public class InicioView extends VerticalLayout {
 
-    public InicioView(SesionAuditoriaRepository repository) {
-        Grid<SesionAuditoria> grid = new Grid<>(SesionAuditoria.class);
-        grid.setColumns("nombreAuditoria", "fechaInicio", "estado");
-        grid.setItems(repository.findAll());
+    public InicioView(SesionAuditoriaRepository sesionRepository) {
+        setSpacing(true);
+        setPadding(true);
 
-        Button newAudit = new Button("Nueva Auditoría", e -> getUI().ifPresent(ui -> ui.navigate(ImportarReporteView.class)));
-        
-        add(newAudit, grid);
+        add(new H2("Gestión de Auditorías DNT"));
+
+        Grid<SesionAuditoria> grid = new Grid<>(SesionAuditoria.class);
+        grid.setColumns("id", "nombreAuditoria", "fechaInicio", "nombreAuditor", "estado");
+        grid.setItems(sesionRepository.findAll());
+
+        Button newAuditoriaBtn = new Button("Nueva Auditoría", e -> {
+            getUI().ifPresent(ui -> ui.navigate(ImportarReporteView.class));
+        });
+        newAuditoriaBtn.getStyle().set("background-color", "var(--lumo-primary-color)");
+        newAuditoriaBtn.getStyle().set("color", "white");
+
+        add(newAuditoriaBtn, grid);
     }
 }

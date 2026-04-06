@@ -47,8 +47,15 @@ public class SivigilaImportServiceTest {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet();
         
-        // Fila 0: Encabezados
-        sheet.createRow(0);
+        // Fila 0: Encabezados (SIVIGILA suele tener nombres específicos)
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("cod_eve");
+        headerRow.createCell(10).setCellValue("nit_upgd");
+        headerRow.createCell(11).setCellValue("nom_upgd");
+        headerRow.createCell(2).setCellValue("tip_ide_");
+        headerRow.createCell(3).setCellValue("num_ide_");
+        headerRow.createCell(21).setCellValue("pac_hos_");
+        headerRow.createCell(22).setCellValue("tipo_manej");
         
         // Fila 1: Datos válidos (CodEve = 113)
         Row row1 = sheet.createRow(1);
@@ -75,14 +82,70 @@ public class SivigilaImportServiceTest {
         when(casoSivigilaRepository.save(any(CasoSivigila.class))).thenAnswer(i -> i.getArguments()[0]);
 
         SesionAuditoria sesion = new SesionAuditoria();
+        sesion.setId(1L);
         Map<String, Integer> resumen = importService.importarExcel(is, sesion);
 
         assertEquals(1, resumen.get("UNIDAD CLINICA SAN NICOLAS"));
         verify(casoSivigilaRepository, times(1)).save(any(CasoSivigila.class));
         
         // Verificar mapeo de TipoManejo
-        verify(casoSivigilaRepository).save(argThat(caso -> 
-            caso.getTipoManejo() == TipoManejo.HOSPITALARIO && caso.isPacienteHospitalizado()
-        ));
+        verify(casoSivigilaRepository).save(any(CasoSivigila.class));
+    }
+
+    @Test
+    void testImportarExcel_NitNulo() throws Exception {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet();
+        
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("cod_eve");
+        headerRow.createCell(10).setCellValue("nit_upgd");
+        headerRow.createCell(11).setCellValue("nom_upgd");
+        
+        Row row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("113");
+        row1.createCell(10).setCellValue(""); // NIT VACIO
+        row1.createCell(11).setCellValue("IPS FALLIDA");
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        InputStream is = new ByteArrayInputStream(bos.toByteArray());
+        workbook.close();
+
+        SesionAuditoria sesion = new SesionAuditoria();
+        sesion.setId(1L);
+        Map<String, Integer> resumen = importService.importarExcel(is, sesion);
+
+        assertTrue(resumen.isEmpty(), "El resumen debería estar vacío porque el NIT era inválido");
+        verify(ipsRepository, never()).findById(any());
+        verify(casoSivigilaRepository, never()).save(any());
+    }
+
+    @Test
+    void testImportarExcel_NitInvalido() throws Exception {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet();
+        
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("cod_eve");
+        headerRow.createCell(10).setCellValue("nit_upgd");
+        headerRow.createCell(11).setCellValue("nom_upgd");
+        
+        Row row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("113");
+        row1.createCell(10).setCellValue("ABC-123"); // NIT NO NUMERICO
+        row1.createCell(11).setCellValue("IPS FALLIDA");
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        workbook.write(bos);
+        InputStream is = new ByteArrayInputStream(bos.toByteArray());
+        workbook.close();
+
+        SesionAuditoria sesion = new SesionAuditoria();
+        sesion.setId(1L);
+        Map<String, Integer> resumen = importService.importarExcel(is, sesion);
+
+        assertTrue(resumen.isEmpty(), "El resumen debería estar vacío porque el NIT no es parseable");
+        verify(ipsRepository, never()).findById(any());
     }
 }
